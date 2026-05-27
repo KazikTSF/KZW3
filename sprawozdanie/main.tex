@@ -1,0 +1,90 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{polski}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{graphicx}
+\usepackage{geometry}
+\geometry{a4paper, margin=2cm}
+\usepackage{hyperref}
+\usepackage{float}
+
+\title{Sprawozdanie z porównania algorytmów NEH i QNEH}
+\author{Patryk Kaźmierczak 280042}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Wstęp}
+Celem niniejszego sprawozdania jest porównanie klasycznego algorytmu NEH (Nawaz, Enscore, Ham) oraz jego przyśpieszonej wersji QNEH (Quick NEH) stosowanych m.in. dla problemu przepływowego (Flow Shop Scheduling). Głównym naciskiem w raporcie jest analiza czasu wykonania obu wariantów w oparciu o wygenerowane dane testowe.
+
+\section{Podstawy teoretyczne}
+
+Działanie algorytmu NEH opiera się na dwóch głównych krokach:
+\begin{enumerate}
+    \item \textbf{Sortowanie zadań:} Obliczenie całkowitego czasu wykonywania każdego zadania na wszystkich maszynach i posortowanie ich malejąco.
+    \item \textbf{Wstawianie:} Budowanie rozwiązania z zadań z posortowanej listy poprzez wstawianie na najlepszą możliwą pozycję w tworzonej częściowej permutacji.
+\end{enumerate}
+
+Dla $n$ zadań na $m$ maszynach algorytm wykonuje $\frac{n(n+1)}{2}$ ocen permutacji częściowych. Przy naiwnym liczeniu $C_{max}$ w każdej iteracji (skomplikowanie na start w $O(nm)$), złożoność czasowa całego algorytmu NEH wynosi \textbf{$O(n^3 m)$}.
+
+\textbf{Akceleracja algorytmu NEH (QNEH)}
+
+Akceleracja QNEH opiera się na obserwacji, iż sąsiednie permutacje w danym kroku są do siebie bardzo podobne. Wprowadza się model grafowy, służący do unikania ponownego przeliczania całości zadania od początku. Reprezentacja wykorzystuje drogi w grafie połączonych maszyn i zadań polegając na:
+\begin{itemize}
+    \item \textbf{Czasach nadejścia}: Najdłuższa droga (czas) od węzła początkowego do danego zadania na danej maszynie.
+    \item \textbf{Czasach dostarczenia}: Najdłuższa droga od danego zadania na danej maszynie do węzła końcowego.
+\end{itemize}
+
+Dzięki zachowywaniu i aktualizowaniu tablic wprzód (forward) oraz w tył (backward), obliczenie wartości $C_{max}$ dla nowo wstawionego zadania wymaga rozpatrzenia jedynie maszyny, z której to zadanie jest ściągane, a wyliczenie tej ścieżki następuje w klasie czasowej \textbf{$O(m)$}. Przeprowadzenie wstawienia i aktualizacji poprawia całkowitą złożoność algorytmu do poziomu \textbf{$O(n^2 m)$}.
+\clearpage
+\section{Porównanie czasów wykonania}
+
+Na poniższym wykresie przedstawiono zestawienie czasów wykonania (w sekundach) algorytmów NEH oraz QNEH dla poszczególnych instancji. Wykres został wygenerowany bezpośrednio w oparciu o plik wynikowy \texttt{benchmark\_results.csv}.
+
+\vspace{1em}
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=\textwidth,
+            height=10cm,
+            xlabel={ID instancji},
+            ylabel={Czas wykonania [s]},
+            legend pos=north west,
+            grid=major,
+            ymode=log,
+            log basis y={10}
+        ]
+
+        \addplot+[
+            mark=none,
+            color=red,
+            thick
+        ] table [x=input_id, y=neh_time_s, col sep=comma] {benchmark_results.csv};
+        \addlegendentry{NEH}
+
+        \addplot+[
+            mark=none,
+            color=blue,
+            thick
+        ] table [x=input_id, y=qneh_time_s, col sep=comma] {benchmark_results.csv};
+        \addlegendentry{QNEH}
+
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Czasy wykonania algorytmów NEH i QNEH w skali logarytmicznej.}
+    \label{fig:czasy}
+\end{figure}
+
+Jak można zauważyć na Rysunku \ref{fig:czasy}, czas wykonania algorytmu QNEH jest znacząco niższy w porównaniu z klasycznym NEH. Wynika to z faktu, że QNEH optymalizuje procedurę sprawdzania kolejnych wstawień zadania, eliminując pełne przeliczanie ścieżek od zera.
+
+\section{Podsumowanie}
+Wyniki zaprezentowane na wykresie pozwalają stwierdzić wyższość metody QNEH. Biorąc pod uwagę fakt, iż obie wersje zachowują dokładność, przyspieszona wersja pozwala na weryfikowanie znacznie większego rozmiaru instancji w satysfakcjonującym czasie.
+
+Pełny kod źródłowy projektu (implementacja algorytmów, skrypty testujące oraz niniejszy raport) znajduje się w publicznym repozytorium Git: \\
+\url{https://github.com/KazikTSF/KZW3}
+\end{document}
+

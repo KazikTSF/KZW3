@@ -227,10 +227,15 @@ def neh(tasks):
 
 
 if __name__ == "__main__":
+  print("Warming up Numba JIT...")
+  dummy_tasks = [[1, 2], [3, 4]]
+  qneh(dummy_tasks)
+  neh(dummy_tasks)
+
   total_qneh_time = 0.0
   total_neh_time = 0.0
 
-  csv_path = "benchmark_results.csv"
+  csv_path = "sprawozdanie/benchmark_results.csv"
   with open(csv_path, "w", newline="", encoding="utf-8") as csv_file:
     writer = csv.writer(csv_file)
     writer.writerow([
@@ -291,4 +296,3 @@ if __name__ == "__main__":
   print(f"Total qneh time: {total_qneh_time:.6f} s")
   print(f"Total neh time: {total_neh_time:.6f} s")
   print(f"CSV saved to: {csv_path}")
-
