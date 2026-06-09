@@ -1,8 +1,17 @@
 from time import perf_counter
 import csv
+from pathlib import Path
 import numpy as np
 from numba import njit
-import matplotlib.pyplot as plt
+
+
+DATA_FILES = [
+    "data/data80.txt",
+    "data/data90.txt",
+    "data/data100.txt",
+    "data/data110.txt",
+    "data/data120.txt",
+]
 
 
 def get_tasks(path):
@@ -139,16 +148,12 @@ def simulated(tasks, initial_order=None):
 if __name__ == "__main__":
     total_sa_time = 0.0
 
-    sa_history_path = "sa_iterations.csv"
-    with open(sa_history_path, "w", newline="", encoding="utf-8") as sa_history_file:
-        history_writer = csv.writer(sa_history_file)
-        history_writer.writerow(["iteration", "cmax"])
-
-        input_file = "data/data80.txt"
-
+    for input_file in DATA_FILES:
         tasksInput = get_tasks(input_file)
         n = len(tasksInput)
-        machines = len(tasksInput[0]) if tasksInput else 0
+
+        stem = Path(input_file).stem
+        sa_history_path = f"sa_iterations_{stem}.csv"
 
         print("=" * 20)
         print("Calculating data for " + input_file)
@@ -166,24 +171,15 @@ if __name__ == "__main__":
         iterations_plot = []
         cmax_plot = []
 
-        for i, cmax in enumerate(sa_history):
-            if i % 200 == 0:
-                history_writer.writerow([i, cmax])
-                iterations_plot.append(i)
-                cmax_plot.append(cmax)
+        with open(sa_history_path, "w", newline="", encoding="utf-8") as sa_history_file:
+            history_writer = csv.writer(sa_history_file)
+            history_writer.writerow(["iteration", "cmax"])
 
-    # Generate chart
-    plt.figure(figsize=(10, 6))
-    plt.plot(iterations_plot, cmax_plot, label="Simulated Annealing CMAX", color="blue")
-    plt.title("SA Iterations vs CMAX")
-    plt.xlabel("Iteration")
-    plt.ylabel("CMAX")
-    plt.grid(True)
-    plt.legend()
-    chart_path = "sa_iterations_chart.png"
-    plt.savefig(chart_path)
-    print(f"SA iterations chart saved to: {chart_path}")
+            for i, cmax in enumerate(sa_history):
+                if i % 200 == 0:
+                    history_writer.writerow([i, cmax])
+
+        print(f"SA iterations CSV saved to: {sa_history_path}")
 
     print("=" * 20)
     print(f"Total sa time: {total_sa_time:.6f} s")
-    print(f"SA iterations CSV saved to: {sa_history_path}")
