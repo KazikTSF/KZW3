@@ -1,0 +1,86 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{geometry}
+\geometry{margin=2cm}
+
+\title{Sprawozdanie z Algorytmów Heurystycznych w Problemie Flow Shop}
+\author{Student}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section*{Kod źródłowy}
+Kod użyty do obliczeń i generowania wykresów znajduje się tutaj: \url{file:///home/kazik/Projects/KZW4/main.py} oraz \url{file:///home/kazik/Projects/KZW4/sprawozdanie/plot.py}.
+
+\section{Wstęp}
+W tym sprawozdaniu porównano dwa sposoby układania zadań w systemie przepływowym. Celem było znalezienie takiej kolejności prac, aby czas zakończenia wszystkich zadań ($C_{max}$) był jak najmniejszy.
+
+\section{Dokumentacja}
+Algorytm Symulowanego Wyżarzania działa poprawnie wtedy, gdy dobrze dobierze się jego podstawowe parametry. Najważniejsze z nich to temperatura początkowa, mnożnik chłodzenia i liczba iteracji.
+
+\begin{itemize}
+    \item \textbf{Temperatura początkowa ($T_{pocz}$):} powinna być dość duża, żeby na początku algorytm mógł często przyjmować także gorsze rozwiązania. Dzięki temu ma szansę wyjść poza najbliższe lokalne minimum i poszukać lepszego układu zadań. W tym projekcie przyjęto $T_{pocz} = 5000$.
+
+    \item \textbf{Mnożnik chłodzenia ($\alpha$):} w każdej iteracji temperatura jest mnożona przez stałą wartość mniejszą od 1. Im bliżej 1 znajduje się ten mnożnik, tym wolniej algorytm się wychładza. Wolniejsze chłodzenie daje więcej czasu na szukanie lepszego rozwiązania, ale wydłuża obliczenia. W naszym przypadku użyto $\alpha = 0.9999$.
+
+    \item \textbf{Liczba iteracji:} określa, jak długo algorytm ma pracować. Im więcej iteracji, tym większa szansa na poprawę wyniku, ale też dłuższy czas działania. Zbyt mała liczba iteracji może zakończyć obliczenia zanim algorytm zdąży się ustabilizować.
+\end{itemize}
+
+\section{Badania}
+Eksperymenty wykonano dla zestawów danych o różnym rozmiarze: od data80 do data120. Zbadano, jak zmienia się wynik dla małych i dużych przykładów oraz jak wpływa na niego liczba iteracji.
+
+\subsection{Zachowanie dla małych i dużych przykładów}
+Dla mniejszych instancji algorytm zwykle szybciej znajduje dobre rozwiązanie. Problem jest wtedy mniej złożony, więc łatwiej trafić na sensowny układ zadań.
+
+Dla większych instancji sytuacja jest trudniejsza. Przestrzeń możliwych rozwiązań rośnie bardzo szybko, więc algorytm częściej trafia na rozwiązania przeciętne lub słabsze. W takich przypadkach potrzeba więcej czasu i więcej prób, żeby uzyskać lepszy wynik.
+
+\subsection{Wpływ ilości iteracji na wyniki}
+Liczba iteracji ma duży wpływ na końcowy rezultat. Przy małej liczbie iteracji algorytm kończy pracę szybko, ale wynik może być słabszy. Gdy iteracji jest więcej, SA ma więcej okazji do poprawiania rozwiązania i zwykle schodzi do niższego $C_{max}$.
+
+Widać to na wykresach dla data80 i data120. Większa liczba iteracji pozwala algorytmowi dłużej szukać lepszego układu, a temperatura stopniowo spada, przez co rozwiązania stają się coraz stabilniejsze.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{plot_data80.png}
+    \caption{Porównanie $C_{max}$ dla data80}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{plot_data120.png}
+    \caption{Porównanie $C_{max}$ dla data120}
+\end{figure}
+
+Na osobnym wykresie dla data80 pokazano też zmianę temperatury w czasie działania algorytmu.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{plot_temp_data80.png}
+    \caption{Zmiana temperatury i $C_{max}$ dla data80}
+\end{figure}
+
+\section{Wnioski}
+\begin{itemize}
+    \item Algorytm QNEH daje szybki punkt startowy i bardzo dobrze sprawdza się jako rozwiązanie bazowe.
+    \item Symulowane Wyżarzanie może poprawić wynik, ale potrzebuje na to więcej czasu.
+    \item Najważniejsze parametry SA to temperatura początkowa, mnożnik chłodzenia i liczba iteracji.
+    \item Dla małych przykładów wystarcza mniej iteracji, a dla większych trzeba ich więcej, żeby algorytm miał czas dojść do lepszego wyniku.
+    \item Zbyt mała liczba iteracji albo zbyt szybkie chłodzenie mogą pogorszyć efekt końcowy.
+\end{itemize}
+
+\section{Literatura}
+\begin{enumerate}
+    \item Pinedo, M. (2012). \textit{Scheduling: Theory, Algorithms, and Systems}. Springer.
+    \item Kirkpatrick, S., Gelatt, C.D., Vecchi, M.P. (1983). \textit{Optimization by Simulated Annealing}. Science, 220(4598), 671-680.
+    \item Nawaz, M., Enscore, E.E., Ham, I. (1983). \textit{A heuristic algorithm for the m-machine, n-job flow-shop sequencing problem}. Omega, 11(1), 91-95.
+\end{enumerate}
+
+\end{document}
